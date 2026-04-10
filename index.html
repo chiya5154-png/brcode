@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AuthentiCheck – Barcode Product Detector</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- QuaggaJS for barcode scanning (supports EAN-13, UPC-A, Code128, etc.) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+</head>
+<body>
+
+  <!-- SCAN OVERLAY -->
+  <div class="scan-overlay hidden" id="scanOverlay">
+    <div class="scan-modal">
+      <div class="scan-modal-header">
+        <span>📷 Barcode Scanner</span>
+        <button class="close-scan-btn" onclick="stopScan()">✕ Close</button>
+      </div>
+      <div class="scan-viewport-wrap">
+        <div id="barcode-scanner"></div>
+        <div class="scan-laser"></div>
+        <div class="scan-corners">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+        </div>
+      </div>
+      <p class="scan-hint">Hold product barcode steady within the frame</p>
+      <div id="scan-live-result" class="scan-live"></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🛡️</span>
+      <div class="logo-text-group">
+        <span class="logo-text">AuthentiCheck</span>
+        <span class="logo-sub">Barcode Verification System</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROGRESS STEPS -->
+  <div class="steps-bar">
+    <div class="step active" id="step-indicator-1">
+      <div class="step-num">1</div>
+      <div class="step-label">Barcode</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-2">
+      <div class="step-num">2</div>
+      <div class="step-label">Reviews</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-3">
+      <div class="step-num">3</div>
+      <div class="step-label">Seller</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-4">
+      <div class="step-num">4</div>
+      <div class="step-label">Report</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-5">
+      <div class="step-num">5</div>
+      <div class="step-label">Result</div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- ════════════════════════
+         STEP 1: BARCODE SCAN
+    ════════════════════════ -->
+    <section class="card" id="section-1">
+      <div class="card-header">
+        <span class="card-icon">▌▌▌▌▌ ▌▌▌▌</span>
+        <h2>Step 1: Barcode Verification</h2>
+      </div>
+      <p class="card-desc">
+        Scan the product barcode (EAN-13, UPC-A, Code128, EAN-8) using your camera,
+        or enter the barcode number manually.
+      </p>
+
+      <!-- Barcode type legend -->
+      <div class="barcode-types">
+        <span class="bc-tag">EAN-13</span>
+        <span class="bc-tag">UPC-A</span>
+        <span class="bc-tag">Code128</span>
+        <span class="bc-tag">EAN-8</span>
+        <span class="bc-tag">Code39</span>
+      </div>
+
+      <!-- Camera button -->
+      <div class="scan-launch-area">
+        <button class="btn btn-scan" id="startScanBtn" onclick="startScan()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="4" height="6" rx="1"/><rect x="18" y="2" width="4" height="6" rx="1"/>
+            <rect x="2" y="16" width="4" height="6" rx="1"/><rect x="18" y="16" width="4" height="6" rx="1"/>
+            <line x1="8" y1="5" x2="16" y2="5"/><line x1="8" y1="19" x2="16" y2="19"/>
+            <line x1="12" y1="2" x2="12" y2="22"/>
+          </svg>
+          Open Camera & Scan Barcode
+        </button>
+        <p class="scan-hint-small">Allow camera permission when prompted</p>
+      </div>
+
+      <div class="divider"><span>OR ENTER MANUALLY</span></div>
+
+      <!-- Manual entry -->
+      <div class="manual-entry">
+        <label>Barcode Number</label>
+        <div class="input-row">
+          <input type="text" id="barcodeInput"
+            placeholder="e.g. 8901234567890 or 012345678905 ..."
+            maxlength="30" />
+          <button class="btn btn-secondary" onclick="verifyManual()">
+            Verify
+          </button>
+        </div>
+        <p class="hint-text">Try: <span class="code-hint" onclick="fillDemo('8901234567890')">8901234567890</span> &nbsp;|&nbsp;
+          <span class="code-hint" onclick="fillDemo('012345678905')">012345678905</span> &nbsp;|&nbsp;
+          <span class="code-hint" onclick="fillDemo('9780201379624')">9780201379624</span>
+        </p>
+      </div>
+
+      <div id="barcode-result-box" class="result-box hidden"></div>
+
+      <!-- Barcode visual preview -->
+      <div id="barcode-visual" class="barcode-visual hidden">
+        <div class="barcode-bars" id="barcodeBars"></div>
+        <div class="barcode-number" id="barcodeNumberDisplay"></div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-next" id="nextBtn1" onclick="goToStep(2)" disabled>
+          Next: Review Analysis →
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════
+         STEP 2: REVIEW ANALYSIS
+    ════════════════════════ -->
+    <section class="card hidden" id="section-2">
+      <div class="card-header">
+        <span class="card-icon">📝</span>
+        <h2>Step 2: Review Sentiment Analysis</h2>
+      </div>
+      <p class="card-desc">Add customer reviews. The system classifies each as positive or negative to affect the authenticity score.</p>
+
+      <div class="review-input-area">
+        <textarea id="reviewInput" placeholder="Type a customer review and click Add…"></textarea>
+        <button class="btn btn-primary" onclick="addReview()">
+          + Add Review
+        </button>
+      </div>
+
+      <div id="review-list" class="review-list"></div>
+
+      <div class="sentiment-summary hidden" id="sentiment-summary">
+        <div class="sent-row">
+          <span class="sent-label pos">👍 Positive</span>
+          <div class="sentiment-bar"><div class="fill pos-fill" id="pos-fill"></div></div>
+          <span class="sent-pct" id="pos-pct">0%</span>
+        </div>
+        <div class="sent-row">
+          <span class="sent-label neg">👎 Negative</span>
+          <div class="sentiment-bar"><div class="fill neg-fill" id="neg-fill"></div></div>
+          <span class="sent-pct" id="neg-pct">0%</span>
+        </div>
+        <p id="sentiment-score-text" class="score-text-small"></p>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(1)">← Back</button>
+        <button class="btn btn-next" onclick="goToStep(3)">Next: Seller Details →</button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════
+         STEP 3: SELLER TRUST
+    ════════════════════════ -->
+    <section class="card hidden" id="section-3">
+      <div class="card-header">
+        <span class="card-icon">🏪</span>
+        <h2>Step 3: Seller Trust Evaluation</h2>
+      </div>
+      <p class="card-desc">Evaluate the seller's reliability based on ratings, complaints, and return rate.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Seller Rating (1–5 ★)</label>
+          <div class="star-rating" id="starRating">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <input type="hidden" id="sellerRating" value="0"/>
+        </div>
+
+        <div class="form-group">
+          <label>Seller Name</label>
+          <input type="text" id="sellerName" placeholder="e.g. TechMart India"/>
+        </div>
+
+        <div class="form-group">
+          <label>No. of Complaints</label>
+          <input type="number" id="sellerComplaints" placeholder="e.g. 5" min="0"/>
+        </div>
+
+        <div class="form-group">
+          <label>Return Rate (%)</label>
+          <input type="number" id="sellerReturnRate" placeholder="e.g. 10" min="0" max="100"/>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="calcSellerScore()">
+        Calculate Trust Score
+      </button>
+
+      <div id="seller-result" class="result-box hidden"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(2)">← Back</button>
+        <button class="btn btn-next" onclick="goToStep(4)">Next: Report →</button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════
+         STEP 4: USER REPORT
+    ════════════════════════ -->
+    <section class="card hidden" id="section-4">
+      <div class="card-header">
+        <span class="card-icon">🚨</span>
+        <h2>Step 4: User Reporting</h2>
+      </div>
+      <p class="card-desc">Optionally report suspicious activity. Multiple reports reduce the authenticity score.</p>
+
+      <div class="form-group">
+        <label>Issue Type</label>
+        <select id="issueType">
+          <option value="">-- Select Issue --</option>
+          <option value="fake_barcode">Barcode doesn't match product</option>
+          <option value="fake_packaging">Packaging looks fake</option>
+          <option value="wrong_product">Wrong product received</option>
+          <option value="low_quality">Suspiciously low quality</option>
+          <option value="seller_fraud">Seller fraud suspected</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-top:16px">
+        <label>Describe the Issue (optional)</label>
+        <textarea id="reportDesc" placeholder="What makes you suspect this product is fake?"></textarea>
+      </div>
+
+      <button class="btn btn-danger" onclick="submitReport()">
+        🚩 Submit Report
+      </button>
+
+      <div id="report-status" class="result-box hidden"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(3)">← Back</button>
+        <button class="btn btn-next btn-calculate" onclick="calculateFinalScore()">
+          🧮 Calculate Authenticity Score
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════
+         STEP 5: FINAL RESULT
+    ════════════════════════ -->
+    <section class="card hidden" id="section-5">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Step 5: Authenticity Result</h2>
+      </div>
+
+      <div class="result-display">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="80"/>
+            <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="80"
+              stroke-dasharray="502" stroke-dashoffset="502"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-number" id="scoreNumber">--</div>
+            <div class="score-label">/ 100</div>
+          </div>
+        </div>
+
+        <div class="verdict-badge" id="verdictBadge">Calculating…</div>
+
+        <!-- Breakdown bars -->
+        <div class="breakdown-section">
+          <h3 class="breakdown-title">Score Breakdown</h3>
+          <div id="breakdownBars"></div>
+        </div>
+
+        <!-- Product card -->
+        <div class="product-card" id="productCard"></div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="resetAll()">🔄 Check Another Product</button>
+          <button class="btn btn-secondary" onclick="sendToBackend()">💾 Save to Database</button>
+        </div>
+        <div id="save-status" class="result-box hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>AuthentiCheck &copy; 2025 &nbsp;|&nbsp; Barcode-Based Fake Product Detection</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

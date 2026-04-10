@@ -1,0 +1,74 @@
+{
+  "8901234567890": {
+    "name": "Tata Salt 1kg",
+    "brand": "Tata",
+    "category": "Food & Grocery",
+    "registered": "2022-03-01",
+    "manufacturer": "Tata Consumer Products Ltd.",
+    "country": "IN",
+    "flagged": false
+  },
+  "012345678905": {
+    "name": "Colgate MaxFresh Toothpaste",
+    "brand": "Colgate",
+    "category": "Personal Care",
+    "registered": "2021-07-15",
+    "manufacturer": "Colgate-Palmolive",
+    "country": "US",
+    "flagged": false
+  },
+  "9780201379624": {
+    "name": "The Pragmatic Programmer",
+    "brand": "Addison-Wesley",
+    "category": "Book",
+    "registered": "2019-09-23",
+    "manufacturer": "Pearson Education",
+    "country": "US",
+    "flagged": false
+  },
+  "5000159484695": {
+    "name": "Dove Soap Bar 100g",
+    "brand": "Dove",
+    "category": "Personal Care",
+    "registered": "2020-11-10",
+    "manufacturer": "Unilever",
+    "country": "GB",
+    "flagged": false
+  },
+  "8901030868757": {
+    "name": "Dettol Liquid Hand Wash",
+    "brand": "Dettol",
+    "category": "Personal Care",
+    "registered": "2021-05-20",
+    "manufacturer": "Reckitt Benckiser",
+    "country": "IN",
+    "flagged": false
+  },
+  "4902430730334": {
+    "name": "Pantene Pro-V Shampoo 200ml",
+    "brand": "Pantene",
+    "category": "Hair Care",
+    "registered": "2022-01-08",
+    "manufacturer": "Procter & Gamble",
+    "country": "JP",
+    "flagged": false
+  },
+  "8901396104865": {
+    "name": "Lifebuoy Total 10 Soap",
+    "brand": "Lifebuoy",
+    "category": "Personal Care",
+    "registered": "2020-06-01",
+    "manufacturer": "HUL",
+    "country": "IN",
+    "flagged": false
+  },
+  "FAKE123": {
+    "name": "Samsung Charger (FAKE)",
+    "brand": "Samsung",
+    "category": "Electronics",
+    "registered": "2023-01-01",
+    "manufacturer": "Unknown Factory",
+    "country": "XX",
+    "flagged": true
+  }
+}
